@@ -1,24 +1,39 @@
-import './style.css'
-import javascriptLogo from './javascript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.js'
+import 'bootstrap/dist/css/bootstrap.min.css';
+import './style.css';
+import { storageAvailable } from './store.js';
+import { listActive, listCompleted } from './goals.js';
+import { renderActiveGoals, renderCompletedGoals, renderEmptyState, showStorageWarning } from './render.js';
+import { initModal } from './modal.js';
 
-document.querySelector('#app').innerHTML = `
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="${viteLogo}" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-      <img src="${javascriptLogo}" class="logo vanilla" alt="JavaScript logo" />
-    </a>
-    <h1>Hello Vite!</h1>
-    <div class="card">
-      <button id="counter" type="button"></button>
-    </div>
-    <p class="read-the-docs">
-      Click on the Vite logo to learn more
-    </p>
-  </div>
-`
+function rerender() {
+  const activeColumn = document.getElementById('active-column');
+  const completedColumn = document.getElementById('completed-column');
 
-setupCounter(document.querySelector('#counter'))
+  const activeGoals = listActive();
+  const completedGoals = listCompleted();
+
+  if (activeGoals.length === 0) {
+    renderEmptyState(activeColumn, 'No active goals yet. Add one to get started!');
+  } else {
+    renderActiveGoals(activeGoals, activeColumn, rerender);
+  }
+
+  if (completedGoals.length === 0) {
+    renderEmptyState(completedColumn, 'No completed goals yet. Keep going!');
+  } else {
+    renderCompletedGoals(completedGoals, completedColumn, rerender);
+  }
+}
+
+// Show storage warning banner if localStorage is unavailable
+if (!storageAvailable) {
+  showStorageWarning();
+}
+
+// Wire up the modal, passing the rerender callback
+initModal(rerender);
+
+// Initial render
+rerender();
+
+
