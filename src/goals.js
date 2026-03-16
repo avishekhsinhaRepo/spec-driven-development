@@ -1,4 +1,4 @@
-import { readGoals, writeGoals } from './store.js';
+import { readGoals, writeGoals, readOrder, writeOrder, reconcileOrder } from './store.js';
 
 export const STORAGE_KEY = 'doit_goals';
 export const URGENCY_THRESHOLD_DAYS = 2;
@@ -19,6 +19,9 @@ export function createGoal({ title, endDate }) {
   };
   goals.push(goal);
   writeGoals(goals);
+  const order = readOrder();
+  order.active.push(goal.id);
+  writeOrder(order);
   return goal;
 }
 
@@ -32,6 +35,10 @@ export function completeGoal(id) {
   if (goal && goal.status === 'active') {
     goal.status = 'completed';
     writeGoals(goals);
+    const order = readOrder();
+    order.active = order.active.filter((oid) => oid !== id);
+    order.completed.push(id);
+    writeOrder(order);
   }
 }
 
@@ -42,24 +49,42 @@ export function completeGoal(id) {
 export function deleteGoal(id) {
   const goals = readGoals().filter((g) => g.id !== id);
   writeGoals(goals);
+  const order = readOrder();
+  order.active = order.active.filter((oid) => oid !== id);
+  order.completed = order.completed.filter((oid) => oid !== id);
+  writeOrder(order);
 }
 
 /**
- * Return all active goals ordered by createdAt ascending.
+ * Return all active goals in user-defined order, with createdAt ascending fallback.
  * @returns {object[]}
  */
 export function listActive() {
-  return readGoals()
-    .filter((g) => g.status === 'active')
+  const goals = readGoals();
+  const active = goals.filter((g) => g.status === 'active');
+  const order = readOrder();
+  const reconciled = reconcileOrder(order, goals);
+  const orderedIds = reconciled.active;
+  const inOrder = orderedIds.map((id) => active.find((g) => g.id === id)).filter(Boolean);
+  const remaining = active
+    .filter((g) => !orderedIds.includes(g.id))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return [...inOrder, ...remaining];
 }
 
 /**
- * Return all completed goals ordered by createdAt ascending.
+ * Return all completed goals in user-defined order, with createdAt ascending fallback.
  * @returns {object[]}
  */
 export function listCompleted() {
-  return readGoals()
-    .filter((g) => g.status === 'completed')
+  const goals = readGoals();
+  const completed = goals.filter((g) => g.status === 'completed');
+  const order = readOrder();
+  const reconciled = reconcileOrder(order, goals);
+  const orderedIds = reconciled.completed;
+  const inOrder = orderedIds.map((id) => completed.find((g) => g.id === id)).filter(Boolean);
+  const remaining = completed
+    .filter((g) => !orderedIds.includes(g.id))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return [...inOrder, ...remaining];
 }

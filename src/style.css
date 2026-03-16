@@ -48,3 +48,40 @@ h1 {
   color: var(--doit-accent);
 }
 
+/* Drag handle — grip icon */
+.doit-drag-handle {
+  cursor: grab;
+  padding: 0 8px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #adb5bd;
+  flex-shrink: 0;
+  user-select: none;
+  font-size: 1.1rem;
+}
+
+.doit-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Card being dragged — fade it out */
+.doit-dragging {
+  opacity: 0.4;
+}
+
+/* Drop indicator — horizontal line between cards */
+.doit-drop-indicator {
+  height: 2px;
+  background-color: #a78bfa;
+  margin: 4px 0;
+  border-radius: 1px;
+  display: none;
+}
+
+.doit-drop-indicator.visible {
+  display: block;
+}
+

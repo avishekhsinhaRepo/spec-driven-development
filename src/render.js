@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, parseISO, format } from 'date-fns';
 import { URGENCY_THRESHOLD_DAYS, completeGoal, deleteGoal } from './goals.js';
+import { initDrag } from './drag.js';
 
 /**
  * Compute derived display values for a goal.
@@ -34,6 +35,7 @@ function buildActiveCard(goal) {
     <div class="card mb-3${urgentClass}" data-goal-id="${goal.id}">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start">
+          <div class="doit-drag-handle" aria-hidden="true">⠿</div>
           <div class="form-check">
             <input class="form-check-input doit-complete-check" type="checkbox" id="check-${goal.id}" data-goal-id="${goal.id}" />
             <label class="form-check-label fw-semibold" for="check-${goal.id}">${escapeHtml(goal.title)}</label>
@@ -60,6 +62,7 @@ function buildCompletedCard(goal) {
     <div class="card mb-3 doit-completed-card" data-goal-id="${goal.id}">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start">
+          <div class="doit-drag-handle" aria-hidden="true">⠿</div>
           <span class="fw-semibold text-decoration-line-through text-muted">${escapeHtml(goal.title)}</span>
           <button class="btn btn-sm btn-danger doit-btn-delete ms-2" id="btn-delete-${goal.id}" data-goal-id="${goal.id}">Delete</button>
         </div>
@@ -77,6 +80,7 @@ function buildCompletedCard(goal) {
 export function renderActiveGoals(goals, columnEl, rerender) {
   columnEl.innerHTML = goals.map(buildActiveCard).join('');
   wireActiveCardEvents(columnEl, rerender);
+  initDrag(columnEl, 'active', rerender);
 }
 
 /**
@@ -88,6 +92,7 @@ export function renderActiveGoals(goals, columnEl, rerender) {
 export function renderCompletedGoals(goals, columnEl, rerender) {
   columnEl.innerHTML = goals.map(buildCompletedCard).join('');
   wireCompletedCardEvents(columnEl, rerender);
+  initDrag(columnEl, 'completed', rerender);
 }
 
 /**
